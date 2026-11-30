@@ -4,11 +4,11 @@ from src.ingestion.crawler import DocLnCrawler
 from src.ingestion.bronze_worker import BronzeWorker
 
 async def main():
-    novel_url = "https://docln.net/truyen/7015-breakthrough-with-the-forbidden-master"
+    novel_url = "https://docln.sbs/truyen/7015-breakthrough-with-the-forbidden-master"
     pipeline_logger = get_logger(name="BronzePipeline", log_file="log/Pipeline_log.log")
     docln_crawler = DocLnCrawler(timeout=10)
-    output_folder = "data/bronze/docln/break-through-with-the-forbidden-master"
-    max_concurrent_tasks = 3
+    output_folder = "novel-audio-pipeline/data/bronze/docln/break-through-with-the-forbidden-master"
+    max_concurrent_tasks = 6
 
     pipeline_logger.info(f"Getting chapter list from: {novel_url}")
     all_urls = await docln_crawler.get_chapter_list(novel_url)

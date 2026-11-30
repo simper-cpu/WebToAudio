@@ -22,7 +22,7 @@ class CrawlerMachine(ABC):
             self.session = None
     
     async def _fetch_html(self, url: str, max_retries: int = 5) -> str:
-        # Lặp thử tối đa max_retries lần (attempt chạy từ 1 đến 5)
+        # Lặp thử tối đa max_retries lần
         for attempt in range(1, max_retries + 1):
             # Giãn cách cơ bản giữa các request để hạn chế chạm ngưỡng 429
             delay = 1.5 + random.random() * 1.5
