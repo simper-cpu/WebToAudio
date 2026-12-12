@@ -41,3 +41,39 @@ class TextCleaner:
         lines = [lines.strip() for lines in text.splitlines()]
         clean_lines = [line for line in lines if line]
         return "\n".join(clean_lines)
+
+    def chunk_text(self, clean_text: str) -> list[str] :
+        if not clean_text:
+            return []
+        paragraphs = clean_text.split("\n")
+        chunks = []
+        current_bucket = []
+        current_len = 0
+        for para in paragraphs:
+            if not current_bucket :
+                current_bucket.append(para)
+                current_len = len(para)
+            elif current_len + len(para) < self.max_chunk_char:
+                current_bucket.append(para)
+                current_len += len(para)
+            else :
+                chunk = "\n".join(current_bucket)
+                chunks.append(chunk)
+                current_bucket = [para] 
+                current_len = len(para)
+        if current_bucket:
+            chunk = "\n".join(current_bucket)
+            chunks.append(chunk)
+        return chunks
+
+    def process(self, raw_html: str) -> tuple[str, list[str]]:
+        raw_text = self.strip_html(raw_html)
+        clean_text = self.clean_text(raw_text)
+        chunks = self.chunk_text(clean_text)
+        return clean_text, chunks
+
+
+
+        
+
+    
