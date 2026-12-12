@@ -5,6 +5,11 @@ import unicodedata
 class TextCleaner:
     def __init__(self, max_chunk_char: int = 1800):
         self.max_chunk_char = max_chunk_char 
+        self.char_map = str.maketrans({"『": '"', "』": '"', "♪": None, "“": '"', "”": '"', "「": '"', "」": '"', "【": '"', "】": '"', "‘": "'", "’": "'", "\xa0": " ", "♡": None, "♫": None, "\u200b": None})
+        self.note_pattern = re.compile(r"\[note\d+\]", flags = re.IGNORECASE)
+        self.divider_pattern = re.compile(r"^[\s\-―—─–=~～\*_]{2,}$", flags = re.MULTILINE)
+        self.multi_quote_pattern = re.compile(r'"{2,}')
+        self.multi_space_pattern = re.compile(r"[ \t]+")
 
     @staticmethod 
     def strip_html(raw_html : str) -> str:
@@ -16,3 +21,23 @@ class TextCleaner:
             tag.decompose()
         text = soup.get_text(separator="\n")
         return text 
+
+    def clean_text(self, raw_text: str) -> str:
+        if not raw_text:
+            return ""
+        #chuan hoa tieng Viet theo dang NFC
+        text = unicodedata.normalize("NFC", raw_text)
+        #xoa the [note..] 
+        text = self.note_pattern.sub("", text)
+        #doi cac ky tu dac biet nhu map tren init 
+        text = text.translate(self.char_map)
+        #xoa cac dong ke phan canh
+        text = self.divider_pattern.sub("", text)
+        #thu gon nhieu dau """" va nhieu dau cach 
+        text = self.multi_quote_pattern.sub('"', text)
+        text = self.multi_space_pattern.sub(" ", text)
+
+        #cat khoang trang thua 
+        lines = [lines.strip() for lines in text.splitlines()]
+        clean_lines = [line for line in lines if line]
+        return "\n".join(clean_lines)
