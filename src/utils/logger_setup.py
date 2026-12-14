@@ -1,8 +1,9 @@
 import logging 
 import sys  
 from pathlib import Path 
+from src.config import LOG_FILE 
 
-def get_logger(name: str, log_file: str = "log/Pipeline_log.log") -> logging.Logger:
+def get_logger(name: str, log_file: str | Path = LOG_FILE) -> logging.Logger:
     logger = logging.getLogger(name)    
     logger.setLevel(logging.DEBUG)
     if logger.handlers:
