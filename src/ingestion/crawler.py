@@ -65,10 +65,10 @@ class CrawlerMachine(ABC):
                 await asyncio.sleep(3.0 * attempt)
 
     @abstractmethod
-    def parse_chapter_list(self, raw_html: str, novel_url: str) -> list[str]:
+    def parse_chapter_list(self, raw_html: str, novel_url: str) -> list[tuple[str, str]]:
         pass
 
-    async def get_chapter_list(self, novel_url: str) -> list[str]:
+    async def get_chapter_list(self, novel_url: str) -> list[tuple[str, str]]:
         raw_html = await self._fetch_html(novel_url)
         return self.parse_chapter_list(raw_html, novel_url)
 
@@ -113,13 +113,13 @@ class DocLnCrawler(CrawlerMachine):
             decode_bytes.append(encode_byte)
         return bytes(decode_bytes)
 
-    def parse_chapter_list(self, raw_html: str, novel_url: str) -> list[str]:
+    def parse_chapter_list(self, raw_html: str, novel_url: str) -> list[tuple[str, str]]:
         soup = BeautifulSoup(raw_html, "lxml")
         chapter_tags = soup.select("ul.list-chapters a[href]")
         if not chapter_tags:
             chapter_tags = soup.select("div.chapter-name a[href]")
 
-        chapter_urls: list[str] = []
+        chapters: list[tuple[str, str]] = []
         seen: set[str] = set()
 
         for a_tag in chapter_tags:
@@ -127,15 +127,16 @@ class DocLnCrawler(CrawlerMachine):
             if not href:
                 continue
             full_url = urljoin(novel_url, href)
+            chapter_title = (a_tag.get("title") or a_tag.get_text(" ", strip=True)).strip()
             if full_url not in seen:
                 seen.add(full_url)
-                chapter_urls.append(full_url)
+                chapters.append((full_url, chapter_title))
 
-        return chapter_urls
+        return chapters
 
     def parse_chapter(self, raw_html: str) -> tuple[str, str]:
         soup = BeautifulSoup(raw_html, "lxml")
-        title_tag = soup.find("h4", class_="title")
+        title_tag = soup.select_one("h2.title-item, h4.title-item, h4.title")
         title_text = title_tag.get_text(strip=True) if title_tag else ""
         _, key, chunk_list = self._extracted_protected_data(soup)
         clean_b64_chunks = self._unshuffle_chunk(chunk_list)
